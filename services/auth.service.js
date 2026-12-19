@@ -3,13 +3,18 @@ const Session=require("../models/Session");
 const ms=require("ms");
 const crypto = require("crypto");
 
+const ACCESS_TOKEN_EXPIRE = process.env.ACCESS_TOKEN_EXPIRE || "15m";
+const REFRESH_TOKEN_EXPIRE = process.env.REFRESH_TOKEN_EXPIRE || "7d";
+const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || "development-access-secret";
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || "development-refresh-secret";
+
 function generateAccessToken(user) {
   return jwt.sign({
      id: user._id,
     role:user.role,
-   },process.env.ACCESS_TOKEN_SECRET,
+   },ACCESS_TOKEN_SECRET,
    {
- expiresIn: process.env.ACCESS_TOKEN_EXPIRE
+ expiresIn: ACCESS_TOKEN_EXPIRE
  }
      
 )}
@@ -17,8 +22,8 @@ function generateAccessToken(user) {
 function generateRefreshToken(user){
     return jwt.sign({
         id:user._id,
-    },process.env.REFRESH_TOKEN_SECRET,{
-        expiresIn:process.env.REFRESH_TOKEN_EXPIRE
+    },REFRESH_TOKEN_SECRET,{
+        expiresIn: REFRESH_TOKEN_EXPIRE
     })
 }
 
@@ -29,7 +34,7 @@ async function createSession({ user, refreshToken, device, ipAddress }) {
         device,
         ipAddress,
         expiresAt: new Date(
-            Date.now() + ms(process.env.REFRESH_TOKEN_EXPIRE)
+            Date.now() + ms(REFRESH_TOKEN_EXPIRE)
         ),
     });
 }

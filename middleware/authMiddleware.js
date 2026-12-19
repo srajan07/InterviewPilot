@@ -1,10 +1,12 @@
+const jwt = require("jsonwebtoken");
+const secret = process.env.ACCESS_TOKEN_SECRET || "development-access-secret";
 function authMiddleware(req,res,next){
     const auth=req.headers.authorization;
     if(!auth) return res.status(401).json("No token provided");
      const token=auth.split(" ")[1];
     
    try {
-    const decoded=  jwt.verify(token,process.env.JWT_TOKEN);
+    const decoded=  jwt.verify(token,secret);
      req.user=decoded;
          next();
    }

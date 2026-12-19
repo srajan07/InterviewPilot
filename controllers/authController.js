@@ -11,13 +11,15 @@ require("../services/auth.service");
 const Session = require("../models/Session");
 const ms =require("ms");
 
+const REFRESH_TOKEN_EXPIRE = process.env.REFRESH_TOKEN_EXPIRE || "7d";
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || "development-refresh-secret";
+
 const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    maxAge: ms(process.env.REFRESH_TOKEN_EXPIRE),
+    maxAge: ms(REFRESH_TOKEN_EXPIRE),
 };
-
 
 const registerUser=asyncHandler(async(req,res)=>{
     const {fullName,email,password}=req.body;
@@ -89,7 +91,7 @@ const refreshAccessToken=asyncHandler(async(req,res)=>{
      const newRefreshToken = generateRefreshToken(user);
 
    session.refreshToken = hashRefreshToken(newRefreshToken);
-   session.expiresAt =new Date(Date.now() + ms(process.env.REFRESH_TOKEN_EXPIRE));
+   session.expiresAt =new Date(Date.now() + ms(REFRESH_TOKEN_EXPIRE));
    await session.save();
    res.cookie("refreshToken", newRefreshToken, cookieOptions);
     return res.status(200).json(new ApiResponse(200,{
